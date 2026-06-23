@@ -1,0 +1,85 @@
+tractor_velocity_controller:
+  # Input and output topics.
+  cmd_vel_topic: /cmd_vel
+  motor_command_topic: /tractor/combined/motor_command
+  main_motor_feedback_topic: /tractor/main/motor_feedback
+  secondary_motor_feedback_topic: /tractor/secondary/motor_feedback
+
+  # Main control loop frequency, unit: Hz.
+  control_rate_hz: 50.0
+
+  # Stop command if no cmd_vel is received within this time, unit: s.
+  cmd_vel_timeout_s: 0.5
+
+  # Feedback older than this is ignored by the closed loop, unit: s.
+  # Set <= 0 to accept the latest feedback regardless of age.
+  feedback_timeout_s: 0.5
+
+  # Publish a zero SPEED_ERPM command when the node starts and exits.
+  publish_zero_on_start: true
+  publish_zero_on_shutdown: true
+
+  # Wheel radius, unit: m.
+  wheel_radius_m: 0.30
+
+  # Track width between left and right wheel contact centers, unit: m.
+  # The controller uses skid-steer/differential kinematics:
+  # right_mps = linear_x + angular_z * track_width_m / 2
+  # left_mps  = linear_x - angular_z * track_width_m / 2
+  track_width_m: 0.68
+
+  # Motor mechanical revolutions per wheel revolution, unit: ratio.
+  gear_ratio: 6.2
+
+  # Electrical revolutions per motor mechanical revolution, unit: pole pairs.
+  motor_pole_pairs: 21.0
+
+  # Optional direct scale, unit: ERPM per (m/s).
+  # If > 0, this overrides wheel_radius_m/gear_ratio/motor_pole_pairs.
+  erpm_per_mps: 0.0
+
+  # Input command limits, units: m/s and rad/s.
+  # Actual output remains constrained by max_wheel_speed_m_s and max_wheel_erpm.
+  max_linear_speed_m_s: 5.0
+  max_angular_speed_rad_s: 1.5
+
+  # Per-side wheel linear speed limit after kinematics, unit: m/s.
+  # Set <= 0 to disable.
+  max_wheel_speed_m_s: 5.0
+
+  # ERPM output limit per side, unit: ERPM.
+  # Set <= 0 to disable.
+  max_wheel_erpm: 21000.0
+
+  # ERPM command slew limit per side, unit: ERPM/s.
+  # Set <= 0 to disable.
+  max_erpm_delta_per_s: 12000.0
+
+  # Basic PI feedback correction.
+  # corrected_erpm = target_erpm + kp * erpm_error + ki * integral(erpm_error)
+  closed_loop_kp: 0.20
+  closed_loop_ki: 0.00
+
+  # Integral clamp, unit: ERPM*s.
+  integral_limit_erpm_s: 5000.0
+
+  # Closed-loop correction clamp, unit: ERPM.
+  # Set <= 0 to disable the clamp.
+  max_closed_loop_correction_erpm: 800.0
+
+  # Reset the PI integrator while the target wheel speed is zero.
+  stop_integrator_when_target_zero: true
+
+  # If true, command zero when feedback is stale/missing.
+  # If false, fall back to open-loop target ERPM and warn.
+  require_feedback_for_closed_loop: false
+
+  # Existing CAN adapter publishes motor feedback in each vehicle local raw sign.
+  # Motor 2/local left normally has opposite raw ERPM sign during forward motion.
+  invert_local_left_feedback: true
+
+  # Match tractor_can_adapter combined command defaults for the secondary vehicle.
+  # Keep these in sync with tractor_can_adapter secondary_swap_sides and
+  # secondary_invert_speed if those adapter parameters are changed.
+  secondary_feedback_swap_sides: true
+  secondary_feedback_invert_speed: true

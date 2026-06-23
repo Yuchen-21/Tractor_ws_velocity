@@ -1,0 +1,12 @@
+<launch>
+  <arg name="config_file"
+       default="$(find tractor_velocity_controller)/config/tractor_velocity_controller.yaml"/>
+  <arg name="load_config" default="true"/>
+
+  <rosparam if="$(arg load_config)" command="load" file="$(arg config_file)"/>
+
+  <node pkg="tractor_velocity_controller"
+        type="tractor_velocity_controller_node"
+        name="tractor_velocity_controller"
+        output="screen"/>
+</launch>
